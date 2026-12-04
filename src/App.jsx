@@ -9,6 +9,7 @@ import StudentProofModal from './components/StudentProofModal';
 import { fetchStudents, logoutUser } from './services/api';
 import toast from 'react-hot-toast';
 import confirmToast from './utils/confirmToast';
+import { showSuccessAlert } from './utils/swal';
 import './App.css';
 
 const IDLE_TIMEOUT_MS = 15 * 60 * 1000;
@@ -123,7 +124,7 @@ export default function App() {
     setSelectedStudent(null);
     setProofStudent(null);
     setSessionExpired(false);
-    toast.success('Anda berhasil keluar.');
+    showSuccessAlert('Berhasil Keluar', 'Anda telah berhasil keluar dari akun.');
   };
 
   // Handler ketika siswa baru berhasil input data

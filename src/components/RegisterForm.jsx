@@ -1,8 +1,8 @@
 import React, { useState } from 'react';
-import toast from 'react-hot-toast';
 import { registerUser } from '../services/api';
 import { isStrongPassword } from '../utils/password';
 import PasswordField from './PasswordField';
+import { showWarningAlert, showErrorAlert } from '../utils/swal';
 
 export default function RegisterForm({ onRegisterSuccess }) {
   const [name, setName] = useState('');
@@ -16,22 +16,22 @@ export default function RegisterForm({ onRegisterSuccess }) {
     event.preventDefault();
 
     if (!name.trim() || !nisn.trim() || !email.trim() || !password.trim()) {
-      toast.error('Semua kolom pendaftaran wajib diisi.');
+      showWarningAlert('Data Belum Lengkap', 'Semua kolom pendaftaran wajib diisi.');
       return;
     }
 
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
-      toast.error('Masukkan alamat email yang valid.');
+      showWarningAlert('Format Email Tidak Valid', 'Masukkan alamat email yang valid (contoh: siswa@sekolah.sch.id).');
       return;
     }
 
     if (!isStrongPassword(password)) {
-      toast.error('Kata sandi minimal 8 karakter dan harus memuat huruf, angka, serta simbol.');
+      showWarningAlert('Kata Sandi Kurang Kuat', 'Kata sandi minimal 8 karakter dan harus memuat huruf, angka, serta simbol.');
       return;
     }
 
     if (password !== confirmPassword) {
-      toast.error('Konfirmasi kata sandi tidak cocok.');
+      showWarningAlert('Konfirmasi Kata Sandi Berbeda', 'Konfirmasi kata sandi tidak cocok dengan kata sandi yang Anda masukkan.');
       return;
     }
 
@@ -41,10 +41,10 @@ export default function RegisterForm({ onRegisterSuccess }) {
       if (response.success) {
         onRegisterSuccess();
       } else {
-        toast.error(response.message || 'Registrasi gagal.');
+        showErrorAlert('Registrasi Gagal', response.message || 'Registrasi gagal.');
       }
     } catch {
-      toast.error('Terjadi kendala saat registrasi.');
+      showErrorAlert('Terjadi Kendala', 'Terjadi kendala saat registrasi akun.');
     } finally {
       setIsLoading(false);
     }

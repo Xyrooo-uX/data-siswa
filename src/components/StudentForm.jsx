@@ -3,6 +3,7 @@ import toast from 'react-hot-toast';
 import { createStudent } from '../services/api';
 import { fetchDistricts, fetchProvinces, fetchRegencies, fetchVillages } from '../services/indonesiaRegions';
 import LocationMapPicker from './LocationMapPicker';
+import { showWarningAlert, showErrorAlert, showSuccessAlert } from '../utils/swal';
 
 const DEFAULT_MAP_CENTER = [-2.5, 118];
 
@@ -468,12 +469,12 @@ export default function StudentForm({ currentUser, onStudentSubmitted, onOpenPro
     if (!file) return;
 
     if (!file.type.startsWith('image/')) {
-      toast.error('Mohon pilih file foto (JPG, PNG, atau WEBP).');
+      showErrorAlert('Format File Tidak Sesuai', 'Mohon pilih file foto dengan format JPG, PNG, atau WEBP.');
       return;
     }
 
     if (file.size > 5 * 1024 * 1024) {
-      toast.error('Ukuran foto maksimal 5 MB.');
+      showWarningAlert('Ukuran Foto Terlalu Besar', 'Ukuran foto maksimal yang diizinkan adalah 5 MB.');
       return;
     }
 
@@ -489,23 +490,23 @@ export default function StudentForm({ currentUser, onStudentSubmitted, onOpenPro
     e.preventDefault();
 
     if (!formData.nama_lengkap.trim()) {
-      toast.error('Nama lengkap siswa wajib diisi.');
+      showWarningAlert('Data Belum Lengkap', 'Nama lengkap siswa wajib diisi.');
       return;
     }
     if (!formData.nisn.trim()) {
-      toast.error('NISN siswa wajib diisi.');
+      showWarningAlert('Data Belum Lengkap', 'NISN siswa wajib diisi.');
       return;
     }
     if (!formData.alamat_lengkap.trim()) {
-      toast.error('Alamat lengkap saat ini wajib diisi.');
+      showWarningAlert('Data Belum Lengkap', 'Alamat lengkap saat ini wajib diisi.');
       return;
     }
     if (!formData.provinsi || !formData.kota_kabupaten) {
-      toast.error('Provinsi dan kabupaten/kota wajib dipilih.');
+      showWarningAlert('Data Belum Lengkap', 'Provinsi dan kabupaten/kota domisili wajib dipilih.');
       return;
     }
     if (!formData.foto_rumah) {
-      toast.error('Foto terbaru rumah wajib diunggah untuk verifikasi kondisi tempat tinggal.');
+      showWarningAlert('Foto Rumah Belum Diunggah', 'Foto terbaru rumah wajib diunggah untuk verifikasi kondisi tempat tinggal.');
       return;
     }
 
@@ -513,15 +514,15 @@ export default function StudentForm({ currentUser, onStudentSubmitted, onOpenPro
     try {
       const res = await createStudent(formData);
       if (res.success) {
-        toast.success('Data siswa berhasil disimpan.');
+        showSuccessAlert('Data Siswa Berhasil Disimpan', 'Data kondisi keluarga, ekonomi, alamat dan foto rumah telah tersimpan di sistem.');
         setSubmitSuccess(true);
         setSubmittedData(res.data);
         if (onStudentSubmitted) onStudentSubmitted(res.data);
       } else {
-        toast.error(res.message || 'Gagal menyimpan data.');
+        showErrorAlert('Gagal Menyimpan Data', res.message || 'Gagal menyimpan data siswa.');
       }
     } catch {
-      toast.error('Terjadi kendala saat menyimpan data.');
+      showErrorAlert('Terjadi Kendala', 'Terjadi kendala saat menyimpan data siswa.');
     } finally {
       setIsSubmitting(false);
     }
@@ -580,9 +581,89 @@ export default function StudentForm({ currentUser, onStudentSubmitted, onOpenPro
   };
 
   return (
-    <div className="form-page-container">
-      {/* Banner / Header Info */}
-      <div className="page-header-card">
+    <div className="desktop-form-layout">
+      {/* PANEL SAMPING KIRI - TAMPILAN DESKTOP */}
+      <aside className="desktop-side-wing desktop-side-wing--left" aria-label="Informasi Alur Pendataan">
+        <div className="desktop-side-card desktop-side-card--accent">
+          <div className="desktop-side-card__header">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M9 11l3 3L22 4"></path>
+              <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path>
+            </svg>
+            <span>ALUR PENDATAAN</span>
+          </div>
+          <div className="desktop-steps-list">
+            <div className="desktop-step-item">
+              <span className="desktop-step-num">1</span>
+              <div className="desktop-step-text">
+                <strong>Data Diri Siswa</strong>
+                <p>Nama, NISN, Kelas & Jurusan</p>
+              </div>
+            </div>
+            <div className="desktop-step-item">
+              <span className="desktop-step-num">2</span>
+              <div className="desktop-step-text">
+                <strong>Kondisi Orang Tua</strong>
+                <p>Data Ayah, Ibu & Status Keluarga</p>
+              </div>
+            </div>
+            <div className="desktop-step-item">
+              <span className="desktop-step-num">3</span>
+              <div className="desktop-step-text">
+                <strong>Kondisi Ekonomi</strong>
+                <p>Penghasilan & Bansos KIP/PKH</p>
+              </div>
+            </div>
+            <div className="desktop-step-item">
+              <span className="desktop-step-num">4</span>
+              <div className="desktop-step-text">
+                <strong>Lokasi Domisili</strong>
+                <p>Alamat Lengkap & Titik Peta</p>
+              </div>
+            </div>
+            <div className="desktop-step-item">
+              <span className="desktop-step-num">5</span>
+              <div className="desktop-step-text">
+                <strong>Foto Rumah</strong>
+                <p>Fasad Depan Tempat Tinggal</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div className="desktop-side-card desktop-side-card--security">
+          <div className="desktop-side-card__header">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+              <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+            </svg>
+            <span>KEAMANAN DATA</span>
+          </div>
+          <p className="desktop-side-card__desc">
+            Data pribadi Anda tersimpan secara aman dan hanya dipergunakan oleh pihak sekolah untuk verifikasi bantuan sosial serta beasiswa.
+          </p>
+          <div className="desktop-security-badge">
+            <span className="desktop-security-dot"></span>
+            <span>Terenkripsi & Terlindungi</span>
+          </div>
+        </div>
+
+        <div className="desktop-side-card desktop-side-card--brand">
+          <div className="desktop-brand-pill">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+              <path d="M22 10v6M2 10l10-5 10 5-10 5z"></path>
+              <path d="M6 12v5c3 3 9 3 12 0v-5"></path>
+            </svg>
+            <span>SMK BISA - HEBAT</span>
+          </div>
+          <p className="desktop-brand-sub">Sistem Pendataan Terpadu 2026/2027</p>
+        </div>
+      </aside>
+
+      {/* FORMULIR UTAMA (TENGAH) */}
+      <div className="form-page-container">
+        {/* Banner / Header Info */}
+        <div className="page-header-card">
         <div className="header-badge">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>
           <span>PORTAL PENDATAAN SISWA</span>
@@ -1127,6 +1208,86 @@ export default function StudentForm({ currentUser, onStudentSubmitted, onOpenPro
           </div>
         </form>
       )}
+      </div>
+
+      {/* PANEL SAMPING KANAN - TAMPILAN DESKTOP */}
+      <aside className="desktop-side-wing desktop-side-wing--right" aria-label="Panduan Pengisian Data">
+        <div className="desktop-side-card desktop-side-card--guide">
+          <div className="desktop-side-card__header">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+              <circle cx="12" cy="12" r="10"></circle>
+              <line x1="12" y1="16" x2="12" y2="12"></line>
+              <line x1="12" y1="8" x2="12.01" y2="8"></line>
+            </svg>
+            <span>PANDUAN PENGISIAN</span>
+          </div>
+          <div className="desktop-tips-list">
+            <div className="desktop-tip-item">
+              <div className="desktop-tip-icon-box">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                  <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path>
+                  <circle cx="12" cy="13" r="4"></circle>
+                </svg>
+              </div>
+              <div className="desktop-tip-text">
+                <strong>Foto Tampak Depan</strong>
+                <p>Ambil foto rumah di siang hari agar atap, pintu, dan dinding terlihat jelas.</p>
+              </div>
+            </div>
+
+            <div className="desktop-tip-item">
+              <div className="desktop-tip-icon-box">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                  <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+                  <circle cx="12" cy="10" r="3"></circle>
+                </svg>
+              </div>
+              <div className="desktop-tip-text">
+                <strong>Titik Koordinat Peta</strong>
+                <p>Geser pin peta untuk memastikan titik lokasi rumah akurat dan tepat.</p>
+              </div>
+            </div>
+
+            <div className="desktop-tip-item">
+              <div className="desktop-tip-icon-box">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                  <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                  <polyline points="14 2 14 8 20 8"></polyline>
+                </svg>
+              </div>
+              <div className="desktop-tip-text">
+                <strong>Data Sesuai KK</strong>
+                <p>Nama orang tua dan status keluarga diisi sesuai Kartu Keluarga resmi.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div className="desktop-side-card desktop-side-card--criteria">
+          <div className="desktop-side-card__header">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+              <polyline points="22 4 12 14.01 9 11.01"></polyline>
+            </svg>
+            <span>KRITERIA BANTUAN</span>
+          </div>
+          <p className="desktop-side-card__desc">
+            Siswa kategori <strong>Sangat Kurang</strong>, <strong>Kurang Mampu</strong>, atau <strong>Yatim/Piatu</strong> menjadi prioritas utama pengajuan KIP dan beasiswa sekolah.
+          </p>
+        </div>
+
+        <div className="desktop-side-card desktop-side-card--help">
+          <div className="desktop-side-card__header">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+            </svg>
+            <span>PUSAT BANTUAN</span>
+          </div>
+          <p className="desktop-side-card__desc">
+            Mengalami kesulitan unggah foto atau isian data? Hubungi tim operator tata usaha sekolah.
+          </p>
+        </div>
+      </aside>
     </div>
   );
 }

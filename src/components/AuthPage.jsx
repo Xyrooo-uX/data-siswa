@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
-import toast from 'react-hot-toast';
 import LoginForm from './LoginForm';
 import RegisterForm from './RegisterForm';
+import { showSuccessAlert, showWarningAlert } from '../utils/swal';
 
 export default function AuthPage({ onLoginSuccess, sessionExpired }) {
   const [activeTab, setActiveTab] = useState('login');
@@ -10,9 +10,7 @@ export default function AuthPage({ onLoginSuccess, sessionExpired }) {
 
   useEffect(() => {
     if (sessionExpired) {
-      toast.error('Sesi berakhir karena tidak ada aktivitas. Silakan login kembali.', {
-        id: 'session-expired'
-      });
+      showWarningAlert('Sesi Berakhir', 'Sesi login Anda berakhir karena tidak ada aktivitas. Silakan login kembali.');
     }
   }, [sessionExpired]);
 
@@ -24,7 +22,7 @@ export default function AuthPage({ onLoginSuccess, sessionExpired }) {
 
   const handleRegisterSuccess = () => {
     changeTab('login');
-    toast.success('Registrasi berhasil. Silakan masuk menggunakan akun yang baru dibuat.');
+    showSuccessAlert('Registrasi Berhasil', 'Akun berhasil dibuat. Silakan masuk menggunakan akun baru Anda.');
   };
 
   const handlePromoAnimationEnd = (event) => {

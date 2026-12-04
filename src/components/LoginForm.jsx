@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
-import toast from 'react-hot-toast';
 import { loginUser } from '../services/api';
 import PasswordField from './PasswordField';
+import { showWarningAlert, showErrorAlert } from '../utils/swal';
 
 export default function LoginForm({ onLoginSuccess }) {
   const [loginIdentifier, setLoginIdentifier] = useState('');
@@ -12,7 +12,7 @@ export default function LoginForm({ onLoginSuccess }) {
     event.preventDefault();
 
     if (!loginIdentifier.trim() || !loginPassword.trim()) {
-      toast.error('Harap isi Email/NISN dan Kata Sandi.');
+      showWarningAlert('Kolom Belum Lengkap', 'Harap isi Email atau NISN serta Kata Sandi.');
       return;
     }
 
@@ -20,13 +20,12 @@ export default function LoginForm({ onLoginSuccess }) {
     try {
       const response = await loginUser(loginIdentifier, loginPassword);
       if (response.success) {
-        toast.success('Berhasil masuk.');
         onLoginSuccess(response.user);
       } else {
-        toast.error(response.message || 'Login gagal, periksa kredensial Anda.');
+        showErrorAlert('Gagal Masuk', response.message || 'Login gagal, periksa email/NISN dan kata sandi Anda.');
       }
     } catch {
-      toast.error('Terjadi kesalahan saat melakukan login.');
+      showErrorAlert('Terjadi Kendala', 'Terjadi kesalahan jaringan atau server saat melakukan login.');
     } finally {
       setIsLoading(false);
     }

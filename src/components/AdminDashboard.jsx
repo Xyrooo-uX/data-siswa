@@ -1,7 +1,7 @@
 import React, { useState, useMemo } from 'react';
-import toast from 'react-hot-toast';
 import { calculateStats, updateStudent, deleteStudent } from '../services/api';
 import confirmToast from '../utils/confirmToast';
+import { showSuccessAlert, showErrorAlert, showWarningAlert } from '../utils/swal';
 
 export default function AdminDashboard({
   students = [],
@@ -72,14 +72,14 @@ export default function AdminDashboard({
     try {
       const response = await updateStudent(id, { status_verifikasi: newStatus });
       if (!response.success) {
-        toast.error(response.message || 'Gagal memperbarui status verifikasi.');
+        showErrorAlert('Gagal Memperbarui', response.message || 'Gagal memperbarui status verifikasi.');
         return;
       }
 
-      toast.success('Status verifikasi berhasil diperbarui.');
+      showSuccessAlert('Status Diperbarui', `Status verifikasi siswa telah diubah menjadi ${newStatus}.`);
       if (onRefreshData) onRefreshData();
     } catch {
-      toast.error('Terjadi kendala saat memperbarui status verifikasi.');
+      showErrorAlert('Terjadi Kendala', 'Terjadi kendala saat memperbarui status verifikasi.');
     }
   };
 
@@ -95,14 +95,14 @@ export default function AdminDashboard({
     if (!confirmed) return;
 
     await deleteStudent(id);
-    toast.success(`Data siswa ${nama} berhasil dihapus.`);
+    showSuccessAlert('Data Dihapus', `Data siswa ${nama} berhasil dihapus dari sistem.`);
     if (onRefreshData) onRefreshData();
   };
 
   // Ekspor CSV
   const handleExportCSV = () => {
     if (filteredStudents.length === 0) {
-      toast.error('Tidak ada data siswa untuk diekspor.');
+      showWarningAlert('Data Masih Kosong', 'Tidak ada data siswa untuk diekspor ke file CSV.');
       return;
     }
 
@@ -138,7 +138,7 @@ export default function AdminDashboard({
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
-    toast.success('Data siswa berhasil diekspor.');
+    showSuccessAlert('Ekspor Berhasil', 'Data siswa berhasil diunduh dalam format file CSV.');
   };
 
   // Cetak Rekapitulasi Laporan

@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
-import toast from 'react-hot-toast';
 import { updateStudent } from '../services/api';
+import { showSuccessAlert, showErrorAlert } from '../utils/swal';
 
 export default function StudentDetailModal({ student, onClose, onUpdated }) {
   const [verifikasi, setVerifikasi] = useState(student?.status_verifikasi || 'Menunggu');
@@ -19,14 +19,14 @@ export default function StudentDetailModal({ student, onClose, onUpdated }) {
       });
 
       if (!response.success) {
-        toast.error(response.message || 'Gagal memperbarui status.');
+        showErrorAlert('Gagal Menyimpan', response.message || 'Gagal memperbarui status verifikasi.');
         return;
       }
 
-      toast.success('Status verifikasi berhasil diperbarui.');
+      showSuccessAlert('Status Diperbarui', 'Status verifikasi dan catatan admin berhasil disimpan.');
       if (onUpdated) onUpdated();
     } catch {
-      toast.error('Gagal memperbarui status.');
+      showErrorAlert('Terjadi Kendala', 'Gagal memperbarui status verifikasi.');
     } finally {
       setIsSaving(false);
     }
