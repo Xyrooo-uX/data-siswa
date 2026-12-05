@@ -353,7 +353,7 @@ export function apiServerPlugin() {
             if (!isStrongPassword(password)) {
               return sendJson(422, {
                 success: false,
-                message: 'Kata sandi minimal 8 karakter dan harus memuat huruf, angka, serta simbol.'
+                message: 'Kata sandi minimal 8 karakter.'
               });
             }
 

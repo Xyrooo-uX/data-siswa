@@ -1,11 +1,11 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import Navbar from './components/Navbar';
-import AuthPage from './components/AuthPage';
-import StudentForm from './components/StudentForm';
-import StudentProfileView from './components/StudentProfileView';
-import AdminDashboard from './components/AdminDashboard';
-import StudentDetailModal from './components/StudentDetailModal';
-import StudentProofModal from './components/StudentProofModal';
+import AuthPage from './components/Auth/AuthPage';
+import StudentForm from './components/User/StudentForm';
+import StudentProfileView from './components/User/StudentProfileView';
+import AdminDashboard from './components/Admin/AdminDashboard';
+import StudentDetailModal from './components/Admin/StudentDetailModal';
+import StudentProofModal from './components/User/StudentProofModal';
 import { fetchStudents, logoutUser } from './services/api';
 import toast from 'react-hot-toast';
 import confirmToast from './utils/confirmToast';
@@ -32,6 +32,10 @@ export default function App() {
       const res = await fetchStudents();
       if (res.success && Array.isArray(res.data)) {
         setStudents(res.data);
+      } else {
+        const message = res.message || 'Gagal memuat data siswa dari database.';
+        if (!silent) toast.error(message);
+        console.error(message);
       }
     } catch (err) {
       console.error('Gagal memuat siswa:', err);

@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
-import { loginUser } from '../services/api';
+import { loginUser } from '../../services/api';
 import PasswordField from './PasswordField';
-import { showWarningAlert, showErrorAlert } from '../utils/swal';
+import { showWarningAlert, showErrorAlert } from '../../utils/swal';
 
 export default function LoginForm({ onLoginSuccess }) {
   const [loginIdentifier, setLoginIdentifier] = useState('');

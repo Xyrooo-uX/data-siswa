@@ -1,8 +1,8 @@
 import React, { useState } from 'react';
-import { registerUser } from '../services/api';
-import { isStrongPassword } from '../utils/password';
+import { registerUser } from '../../services/api';
+import { isStrongPassword } from '../../utils/password';
 import PasswordField from './PasswordField';
-import { showWarningAlert, showErrorAlert } from '../utils/swal';
+import { showWarningAlert, showErrorAlert } from '../../utils/swal';
 
 export default function RegisterForm({ onRegisterSuccess }) {
   const [name, setName] = useState('');
@@ -26,7 +26,7 @@ export default function RegisterForm({ onRegisterSuccess }) {
     }
 
     if (!isStrongPassword(password)) {
-      showWarningAlert('Kata Sandi Kurang Kuat', 'Kata sandi minimal 8 karakter dan harus memuat huruf, angka, serta simbol.');
+      showWarningAlert('Kata Sandi Terlalu Pendek', 'Kata sandi minimal 8 karakter.');
       return;
     }
 
@@ -109,7 +109,7 @@ export default function RegisterForm({ onRegisterSuccess }) {
             value={password}
             onChange={(event) => setPassword(event.target.value)}
             required
-            hint="Minimal 8 karakter, terdiri dari huruf, angka, dan simbol."
+            hint="Minimal 8 karakter."
           />
           <PasswordField
             id="register-confirm-password"

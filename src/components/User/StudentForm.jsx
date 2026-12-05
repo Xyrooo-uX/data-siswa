@@ -1,9 +1,9 @@
 import React, { useEffect, useRef, useState } from 'react';
 import toast from 'react-hot-toast';
-import { createStudent } from '../services/api';
-import { fetchDistricts, fetchProvinces, fetchRegencies, fetchVillages } from '../services/indonesiaRegions';
+import { createStudent } from '../../services/api';
+import { fetchDistricts, fetchProvinces, fetchRegencies, fetchVillages } from '../../services/indonesiaRegions';
 import LocationMapPicker from './LocationMapPicker';
-import { showWarningAlert, showErrorAlert, showSuccessAlert } from '../utils/swal';
+import { showWarningAlert, showErrorAlert, showSuccessAlert } from '../../utils/swal';
 
 const DEFAULT_MAP_CENTER = [-2.5, 118];
 

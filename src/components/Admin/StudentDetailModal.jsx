@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
-import { updateStudent } from '../services/api';
-import { showSuccessAlert, showErrorAlert } from '../utils/swal';
+import { updateStudent } from '../../services/api';
+import { showSuccessAlert, showErrorAlert } from '../../utils/swal';
 
 export default function StudentDetailModal({ student, onClose, onUpdated }) {
   const [verifikasi, setVerifikasi] = useState(student?.status_verifikasi || 'Menunggu');

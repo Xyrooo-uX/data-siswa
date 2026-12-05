@@ -1,6 +1,6 @@
 # 🎓 SIP Data Siswa: Sistem Pendataan Sosial Ekonomi & Status Tempat Tinggal
 
-Aplikasi web fullstack modern berbasis **React** (Frontend) dan **Laravel** (Backend) yang dibangun untuk memenuhi kriteria tugas kelompok kelas 12 (dikerjakan oleh 2 orang), dilengkapi sistem **Login & Register**, **Pembagian Role Siswa & Admin**, serta panduan lengkap deploy ke **domain & hosting gratis**.
+Aplikasi web fullstack berbasis **React** (Frontend), **Laravel** (Backend), dan **MySQL** (Database), terhubung melalui REST API menggunakan **Axios**, dilengkapi sistem **Login & Register**, **Pembagian Role Siswa & Admin**
 
 ---
 
@@ -10,7 +10,7 @@ Aplikasi web fullstack modern berbasis **React** (Frontend) dan **Laravel** (Bac
 |---|---|
 | **Sistem Login & Register** | Halaman autentikasi terpadu: **Login** (via Email atau NISN) dan **Register Siswa Baru**. Sesi berakhir setelah 15 menit tidak aktif dan pengguna harus login ulang setelah refresh. |
 | **Pembagian Role (Siswa & Admin)** | Pembatasan hak akses ketat: <br>• **Siswa**: Hanya dapat mengakses formulir pengisian data, melihat data pengajuan diri sendiri, status verifikasi sekolah, dan cetak tanda terima.<br>• **Admin**: Mengakses seluruh dashboard analitik, 3 filter kriteria, modal detail foto rumah, status verifikasi, dan ekspor CSV. |
-| **Dikerjakan 2 Orang** | Terbagi menjadi **Orang 1** (Frontend & UI/UX Specialist) dan **Orang 2** (Backend & Database Engineer). Panduan kolaborasi Git & naskah presentasi di `docs/PANDUAN_TUGAS_2_ORANG.md`. |
+| **Dikerjakan oleh siswa XII RPL 1 SMKN 12 Malang** | Terbagi menjadi (Frontend & UI/UX Specialist) dan (Backend & Database Engineer). |
 | **Upload ke Domain & Hosting Gratis** | Siap dideploy ke **Vercel / Netlify** (Domain gratis `.vercel.app`) dan backend di **Render.com / InfinityFree**. Panduan lengkap tersedia di `docs/PANDUAN_HOSTING_GRATIS.md`. |
 | **Siswa menginput data kondisi ortu & ekonomi** | Formulir memuat: nama/pekerjaan/penghasilan ayah dan ibu, status keluarga (*Lengkap, Yatim, Piatu, Yatim Piatu, Bersama Wali*), kategori ekonomi, total penghasilan, dan bansos (*KIP/PKH*). |
 | **Siswa memasukkan alamat saat ini & foto terbaru rumah** | Alamat lengkap dapat diketik manual; pilihan kabupaten/kota mengikuti provinsi. Siswa juga dapat menandai rumah dengan pin yang bisa digeser di peta OpenStreetMap atau memakai lokasi perangkat. Koordinat tersimpan bersama data alamat. Foto terbaru rumah mendukung drag-and-drop, validasi, dan live preview. |
@@ -31,9 +31,11 @@ Untuk keperluan penilaian / presentasi, sistem telah menyediakan akun demo bawaa
 
 *(Siswa baru dapat mendaftar melalui tab **Daftar Siswa (Register)**, lalu login menggunakan akun yang dibuat).*
 
-### Keamanan kata sandi
+### Penyimpanan database
 
-Kata sandi pendaftaran harus minimal 8 karakter dan terdiri dari huruf, angka, serta simbol. Pada API file-sync, kata sandi akun disimpan sebagai hash di `backend/storage/app/private/auth_users.json`; file tersebut diabaikan Git. Profil dalam `backend/database/data_synced.json` tidak menyimpan kata sandi. Akun lama dimigrasikan saat API dijalankan pertama kali, jadi simpan file autentikasi privat itu agar akun tetap dapat login.
+Data akun disimpan di tabel `users`, data formulir siswa di `students`, dan aktivitas registrasi serta login berhasil di `auth_activities`. Kata sandi tidak dicatat dalam log dan disimpan sebagai hash oleh Laravel. Kata sandi pendaftaran minimal 8 karakter; simbol tidak diwajibkan.
+
+`backend/database/data_synced.json` adalah penyimpanan file dari API PHP lama dan bukan sumber data aplikasi Laravel saat ini. Aplikasi aktif membaca dan menulis database MySQL melalui model Laravel; file JSON tersebut dipertahankan sebagai arsip kompatibilitas dan tidak perlu diedit untuk mengelola data siswa.
 
 ---
 
@@ -41,29 +43,25 @@ Kata sandi pendaftaran harus minimal 8 karakter dan terdiri dari huruf, angka, s
 
 ```
 data_siswa/
-├── backend/                       # Backend Laravel 11 REST API
+├── backend/                       # Backend Laravel 12 REST API
 │   ├── app/
 │   │   ├── Http/Controllers/Api/
 │   │   │   ├── AuthController.php # Login & Registrasi Siswa
 │   │   │   └── StudentController.php # CRUD, filter 3 kriteria, upload foto & stats
-│   │   └── Models/                # Student.php & User.php
+│   │   └── Models/                # Student.php, User.php, AuthActivity.php
 │   ├── database/
-│   │   ├── migrations/            # Tabel users (role: admin, siswa) & students
+│   │   ├── migrations/            # Tabel users, students, auth_activities
 │   │   └── seeders/               # DatabaseSeeder.php (Dummy data siswa realistis)
 │   ├── routes/api.php             # Endpoint RESTful API
-│   ├── config/cors.php            # Konfigurasi CORS
+│   ├── config/                     # MySQL, filesystem, dan CORS
 │   └── .env.example
 ├── src/                           # Frontend React (Vite)
 │   ├── components/
-│   │   ├── AuthPage.jsx           # Halaman Login & Registrasi Siswa
-│   │   ├── Navbar.jsx             # Navigasi, Badge Role, dan Logout
-│   │   ├── StudentForm.jsx        # Formulir input data siswa, ortu, ekonomi, alamat & foto
-│   │   ├── StudentProfileView.jsx # Halaman status verifikasi & tanda terima siswa
-│   │   ├── AdminDashboard.jsx     # Dashboard admin dengan 3 filter utama & tabel/kartu
-│   │   ├── StudentDetailModal.jsx # Modal detail siswa + zoom foto rumah & verifikasi
-│   │   └── StudentProofModal.jsx  # Cetak bukti tanda terima siswa
+│   │   ├── Admin/                 # Dashboard dan detail siswa admin
+│   │   ├── User/                  # Form dan profil siswa
+│   │   └── Auth/                  # Login dan registrasi
 │   ├── services/
-│   │   ├── api.js                 # Integrasi Laravel API + Smart Local Fallback
+│   │   ├── api.js                 # Integrasi Axios dengan Laravel REST API
 │   │   └── initialData.js         # Data awal siswa realistis
 │   ├── App.jsx                    # Routing & pembagian role siswa/admin
 │   ├── App.css                    # Styling modern responsif & print-friendly
@@ -78,26 +76,40 @@ data_siswa/
 
 ## 🚀 Cara Menjalankan di Komputer Lokal
 
-### 1. Menjalankan Frontend (React)
-```bash
-npm run dev
-```
-Buka browser di `http://localhost:5173`. Masuk menggunakan tombol **Masuk sebagai Admin Demo** atau **Masuk sebagai Siswa Demo**, atau buat akun baru di tab **Register**.
+### 1. Siapkan MySQL
 
-### 2. Menjalankan Backend (Laravel) - *Opsional saat integrasi database*
+Jalankan MySQL, lalu buat database kosong:
+
+```sql
+CREATE DATABASE data_siswa CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+```
+
+Atur `DB_CONNECTION`, `DB_HOST`, `DB_PORT`, `DB_DATABASE`, `DB_USERNAME`, dan `DB_PASSWORD` di `backend/.env` sesuai konfigurasi MySQL lokal. Nilai contoh tersedia di `backend/.env.example`.
+
+### 2. Menjalankan Backend Laravel
+
 ```bash
 cd backend
 composer install
-copy .env.example .env
-php artisan key:generate
+# Atur koneksi MySQL di .env; buat database data_siswa sebelum migrasi.
 php artisan migrate --seed
-php artisan serve
+php artisan storage:link
+php artisan serve --host=0.0.0.0 --port=8000
 ```
-Backend akan berjalan di `http://127.0.0.1:8000/api`.
+
+### 3. Menjalankan Frontend (React)
+
+Di terminal terpisah dari backend:
+
+```bash
+npm run dev
+```
+
+Frontend menggunakan Axios untuk memanggil endpoint Laravel (`/api/auth/login`, `/api/auth/register`, dan `/api/students`). Secara default Vite meneruskan request `/api` ke Laravel di port `8000`; untuk backend pada host lain, atur `VITE_API_URL` ke base URL API, misalnya `https://domain-backend.example/api`. Buka `http://localhost:5173`; backend dan MySQL harus tetap berjalan agar login, registrasi, serta penyimpanan formulir tersimpan di database.
 
 ---
 
 ## 🌐 Cara Deploy ke Domain & Hosting Gratis
-1. **Frontend (React)**: Hubungkan repository GitHub ke [Vercel](https://vercel.com) &rarr; otomatis aktif dengan domain gratis `*.vercel.app`.
+1. **Frontend (React)**: Hubungkan repository GitHub ke [Vercel](https://vercel.com) &rarr; otomatis aktif dengan domain gratis `*.vercel.app`. Atur `VITE_API_URL` ke URL API Laravel, misalnya `https://domain-backend.example/api`.
 2. **Backend (Laravel)**: Hubungkan folder `backend` ke Web Service gratis di [Render.com](https://render.com) & database MySQL gratis di [TiDB Cloud](https://tidbcloud.com).
 3. Panduan detail lengkap dapat dibaca di [`docs/PANDUAN_HOSTING_GRATIS.md`](file:///c:/Users/ahmad/OneDrive/Kelas%2012/KIK/data_siswa/docs/PANDUAN_HOSTING_GRATIS.md).

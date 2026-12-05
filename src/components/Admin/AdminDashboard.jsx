@@ -1,7 +1,7 @@
 import React, { useState, useMemo } from 'react';
-import { calculateStats, updateStudent, deleteStudent } from '../services/api';
-import confirmToast from '../utils/confirmToast';
-import { showSuccessAlert, showErrorAlert, showWarningAlert } from '../utils/swal';
+import { calculateStats, updateStudent, deleteStudent } from '../../services/api';
+import confirmToast from '../../utils/confirmToast';
+import { showSuccessAlert, showErrorAlert, showWarningAlert } from '../../utils/swal';
 
 export default function AdminDashboard({
   students = [],

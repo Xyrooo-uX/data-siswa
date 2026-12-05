@@ -8,7 +8,7 @@
   flex-direction: column;
   background-color: var(--bg-app);
   position: relative;
-  overflow-x: hidden;
+  overflow-x: clip;
   background-image:
     radial-gradient(circle at 1px 1px, rgba(35, 117, 76, 0.07) 1.2px, transparent 1.2px),
     radial-gradient(ellipse 650px 550px at 0% 15%, rgba(35, 117, 76, 0.1), transparent 70%),
@@ -1931,6 +1931,8 @@
   background:
     radial-gradient(circle at 8% 12%, rgb(132 205 171 / 0.18), transparent 20rem),
     radial-gradient(circle at 92% 84%, rgb(83 171 142 / 0.17), transparent 24rem),
+    radial-gradient(circle at 23% 82%, rgb(177 218 197 / 0.08) 0 1.2rem, transparent 1.3rem),
+    radial-gradient(circle at 86% 22%, rgb(177 218 197 / 0.07) 0 2rem, transparent 2.1rem),
     linear-gradient(135deg, #173f32, #0d3027 58%, #174638);
 }
 
@@ -1967,19 +1969,20 @@
   padding: 2rem clamp(1.5rem, 4vw, 3.25rem);
   opacity: 0;
   visibility: hidden;
-  transform: translateY(12px);
+  transform: translateX(-24px);
   transition: opacity 0.4s ease, visibility 0.4s ease, transform 0.55s cubic-bezier(0.2, 0.7, 0.2, 1);
   z-index: 1;
 }
 
 .auth-login-panel {
   left: 50%;
+  transform: translateX(24px);
 }
 
 .auth-form-panel.is-active {
   opacity: 1;
   visibility: visible;
-  transform: translateY(0);
+  transform: translateX(0);
   z-index: 2;
 }
 
@@ -2366,16 +2369,17 @@
 }
 
 .auth-bottom-info {
-  position: absolute;
-  z-index: 4;
+  position: fixed;
+  z-index: 20;
   right: 0;
   bottom: 0;
   left: 0;
-  padding: 0.4rem 1rem;
-  background: rgb(16 59 46 / 0.92);
+  padding: 0.45rem 1rem;
+  background: rgb(16 59 46 / 0.88);
   text-align: center;
-  font-size: 0.76rem;
+  font-size: 0.7rem;
   color: rgb(232 246 237 / 0.72);
+  pointer-events: none;
 }
 
 /* --------------------------------------------------------------------------
@@ -2759,7 +2763,7 @@ body,
 }
 
 body {
-  overflow-x: hidden;
+  overflow-x: clip;
 }
 
 img,
@@ -3236,6 +3240,8 @@ canvas {
     min-height: 100dvh;
     height: auto;
     padding: 0;
+    align-items: stretch;
+    overflow-y: auto;
   }
 
   .auth-container {
@@ -3244,9 +3250,12 @@ canvas {
   }
 
   .auth-shell {
-    min-height: calc(100dvh - 2rem);
+    min-height: 100dvh;
+    height: auto;
+    flex: 1 0 auto;
     display: flex;
     flex-direction: column;
+    overflow: visible;
     border-radius: 0;
   }
 
@@ -3255,7 +3264,11 @@ canvas {
     inset: auto;
     display: none;
     width: 100%;
-    padding: 1.75rem clamp(1.25rem, 6vw, 2.5rem) 2rem;
+    order: 0;
+    flex: 1 0 auto;
+    align-items: flex-start;
+    padding: 1.75rem clamp(1.25rem, 6vw, 2.5rem) 3.5rem;
+    transform: translateY(20px);
   }
 
   .auth-login-panel {
@@ -3264,6 +3277,7 @@ canvas {
 
   .auth-form-panel.is-active {
     display: flex;
+    transform: translateY(0);
     animation: auth-form-enter 0.45s cubic-bezier(0.2, 0.7, 0.2, 1) both;
   }
 
@@ -3275,24 +3289,22 @@ canvas {
     width: 100%;
     min-height: 230px;
     padding: 1.5rem;
-    transform: none;
+    flex: 0 0 auto;
+    transform: translateY(0);
     border-radius: 0 0 34% 0 / 0 0 30% 0;
+    transition: border-radius 0.55s cubic-bezier(0.65, 0, 0.35, 1);
   }
 
   .auth-promo-panel.is-register {
     border-radius: 0 0 0 34% / 0 0 30% 0;
   }
 
-  .auth-promo-panel.is-transitioning.is-register {
-    animation: auth-promo-shape-morph-mobile-register 700ms cubic-bezier(0.65, 0, 0.35, 1) both;
-  }
-
-  .auth-promo-panel.is-transitioning:not(.is-register) {
-    animation: auth-promo-shape-morph-mobile-login 700ms cubic-bezier(0.65, 0, 0.35, 1) both;
+  .auth-promo-panel.is-transitioning .auth-promo-content {
+    animation: auth-promo-enter-mobile 550ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
   }
 
   .auth-form-panel {
-    padding: 1.75rem clamp(1.25rem, 6vw, 2.5rem) 2rem;
+    padding-bottom: 3.5rem;
   }
 
   .auth-promo-logo {
@@ -3315,14 +3327,18 @@ canvas {
   }
 
   .auth-bottom-info {
-    position: static;
+    position: fixed;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    padding: 0.45rem 0.75rem;
   }
 }
 
 @keyframes auth-form-enter {
   from {
     opacity: 0;
-    transform: translateY(18px) scale(0.99);
+    transform: translateY(-18px) scale(0.99);
   }
   to {
     opacity: 1;
@@ -3330,33 +3346,24 @@ canvas {
   }
 }
 
-@keyframes auth-promo-shape-morph-mobile-register {
+@keyframes auth-promo-enter-mobile {
   0% {
-    clip-path: inset(0 round 0 0 34% 0 / 0 0 30% 0);
-    transform: scaleY(1);
-  }
-  45% {
-    clip-path: inset(0 round 0 0 34% 34% / 0 0 30% 30%);
-    transform: scaleY(0.96);
+    opacity: 0;
+    transform: translateY(-16px);
   }
   100% {
-    clip-path: inset(0 round 0 0 0 34% / 0 0 0 30%);
-    transform: scaleY(1);
+    opacity: 1;
+    transform: translateY(0);
   }
 }
 
-@keyframes auth-promo-shape-morph-mobile-login {
-  0% {
-    clip-path: inset(0 round 0 0 0 34% / 0 0 0 30%);
-    transform: scaleY(1);
-  }
-  45% {
-    clip-path: inset(0 round 0 0 34% 34% / 0 0 30% 30%);
-    transform: scaleY(0.96);
-  }
-  100% {
-    clip-path: inset(0 round 0 0 34% 0 / 0 0 30% 0);
-    transform: scaleY(1);
+@media (prefers-reduced-motion: reduce) {
+  .auth-form-panel,
+  .auth-promo-panel,
+  .auth-promo-content,
+  .auth-promo-button {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
   }
 }
 
@@ -3412,10 +3419,27 @@ canvas {
    -------------------------------------------------------------------------- */
 .desktop-form-layout {
   width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
 }
 
 .desktop-side-wing {
-  display: none;
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.form-page-container {
+  order: 1;
+}
+
+.desktop-side-wing--left {
+  order: 0;
+}
+
+.desktop-side-wing--right {
+  order: 2;
 }
 
 @media (min-width: 1200px) {
@@ -3435,16 +3459,20 @@ canvas {
   }
 
   .desktop-side-wing {
-    display: flex;
-    flex-direction: column;
-    gap: 1.25rem;
     position: sticky;
     top: 88px;
+    align-self: start;
     max-height: calc(100vh - 110px);
     overflow-y: auto;
     padding-bottom: 1.5rem;
     scrollbar-width: thin;
     scrollbar-color: rgba(35, 117, 76, 0.25) transparent;
+  }
+
+  .desktop-side-wing--left,
+  .form-page-container,
+  .desktop-side-wing--right {
+    order: 0;
   }
 
   .desktop-side-wing::-webkit-scrollbar {

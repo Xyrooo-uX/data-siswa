@@ -13,26 +13,41 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
+        $admin = config('seeder.admin');
+        $student = config('seeder.student');
+
+        foreach ([
+            'admin' => $admin,
+            'student' => $student,
+        ] as $account => $credentials) {
+            foreach ($credentials as $field => $value) {
+                if (! \is_string($value) || trim($value) === '') {
+                    throw new \RuntimeException(
+                        \sprintf('Set the %s value for the %s account in your .env file.', $field, $account)
+                    );
+                }
+            }
+        }
+
         // 1. Akun Admin
         User::updateOrCreate(
-            ['email' => 'admin@sekolah.sch.id'],
+            ['email' => $admin['email']],
             [
-                'name' => 'Administrator Sekolah',
+                'name' => $admin['name'],
                 'role' => 'admin',
-                'password' => Hash::make('@AkunAdmin1234'),
+                'password' => Hash::make($admin['password']),
             ]
         );
 
         // 2. Akun Siswa Awal untuk Login
         User::firstOrCreate(
-            ['email' => 'siswa@sekolah.sch.id'],
+            ['email' => $student['email']],
             [
-                'name' => 'Siswa Baru',
-                'nisn' => '0068192341',
+                'name' => $student['name'],
+                'nisn' => $student['nisn'],
                 'role' => 'siswa',
-                'password' => Hash::make('siswa123'),
+                'password' => Hash::make($student['password']),
             ]
         );
-
     }
 }

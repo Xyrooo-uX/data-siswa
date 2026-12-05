@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import LoginForm from './LoginForm';
 import RegisterForm from './RegisterForm';
-import { showSuccessAlert, showWarningAlert } from '../utils/swal';
+import { showSuccessAlert, showWarningAlert } from '../../utils/swal';
 
 export default function AuthPage({ onLoginSuccess, sessionExpired }) {
   const [activeTab, setActiveTab] = useState('login');
@@ -26,7 +26,10 @@ export default function AuthPage({ onLoginSuccess, sessionExpired }) {
   };
 
   const handlePromoAnimationEnd = (event) => {
-    if (event.target === event.currentTarget && event.animationName.includes('auth-promo-shape-morph')) {
+    if (
+      (event.target === event.currentTarget && event.animationName.includes('auth-promo-shape-morph')) ||
+      event.animationName === 'auth-promo-enter-mobile'
+    ) {
       setIsTransitioning(false);
     }
   };

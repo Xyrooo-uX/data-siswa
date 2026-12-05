@@ -2,9 +2,11 @@
 
 namespace App\Http\Controllers\Api;
 
+use App\Models\AuthActivity;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controller;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 
 class AuthController extends Controller
@@ -31,6 +33,8 @@ class AuthController extends Controller
             ], 401);
         }
 
+        $this->recordActivity($request, $user, 'login');
+
         return response()->json([
             'success' => true,
             'message' => 'Login berhasil',
@@ -56,24 +60,24 @@ class AuthController extends Controller
             'name' => 'required|string|max:255',
             'email' => 'required|string|email|max:255|unique:users',
             'nisn' => 'required|string|max:20|unique:users',
-            'password' => [
-                'required',
-                'string',
-                'min:8',
-                'regex:/^(?=.*\p{L})(?=.*\p{N})(?=.*[^\p{L}\p{N}\s]).{8,}$/u',
-            ],
+            'password' => 'required|string|min:8',
         ], [
             'password.min' => 'Kata sandi minimal 8 karakter.',
-            'password.regex' => 'Kata sandi harus memuat huruf, angka, dan simbol.',
         ]);
 
-        $user = User::create([
-            'name' => $validated['name'],
-            'email' => $validated['email'],
-            'nisn' => $validated['nisn'],
-            'role' => 'siswa',
-            'password' => Hash::make($validated['password']),
-        ]);
+        $user = DB::transaction(function () use ($request, $validated) {
+            $user = User::create([
+                'name' => $validated['name'],
+                'email' => $validated['email'],
+                'nisn' => $validated['nisn'],
+                'role' => 'siswa',
+                'password' => Hash::make($validated['password']),
+            ]);
+
+            $this->recordActivity($request, $user, 'register');
+
+            return $user;
+        });
 
         return response()->json([
             'success' => true,
@@ -86,6 +90,18 @@ class AuthController extends Controller
                 'nisn' => $user->nisn,
             ]
         ], 201);
+    }
+
+    private function recordActivity(Request $request, User $user, string $eventType): void
+    {
+        AuthActivity::create([
+            'user_id' => $user->id,
+            'event_type' => $eventType,
+            'user_name' => $user->name,
+            'user_email' => $user->email,
+            'ip_address' => $request->ip(),
+            'user_agent' => $request->userAgent(),
+        ]);
     }
 }
 

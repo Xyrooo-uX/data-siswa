@@ -1,29 +1,6 @@
 {
   "users": [
-    {
-      "id": 1,
-      "name": "Administrator Sekolah",
-      "email": "admin@sekolah.sch.id",
-      "nisn": null,
-      "role": "admin",
-      "created_at": "2026-11-18T03:02:57.408Z"
-    },
-    {
-      "id": 2,
-      "name": "Siswa Baru",
-      "email": "siswa@sekolah.sch.id",
-      "nisn": "0068192341",
-      "role": "siswa",
-      "created_at": "2026-11-18T03:02:57.414Z"
-    },
-    {
-      "id": 1795661327851,
-      "name": "david",
-      "email": "david@gmail.com",
-      "nisn": "096767890987667",
-      "role": "siswa",
-      "created_at": "2026-11-26T02:48:47.851Z"
-    }
+ 
   ],
   "students": []
 }

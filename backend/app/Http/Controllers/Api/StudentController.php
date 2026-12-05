@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api;
 
 use App\Models\Student;
+use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controller;
 use Illuminate\Support\Facades\Storage;
@@ -141,6 +142,7 @@ class StudentController extends Controller
             }
         }
 
+        $validated['user_id'] = User::where('nisn', $validated['nisn'])->value('id');
         $student = Student::create($validated);
 
         return response()->json([
