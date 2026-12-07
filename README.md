@@ -111,5 +111,6 @@ Frontend menggunakan Axios untuk memanggil endpoint Laravel (`/api/auth/login`, 
 
 ## 🌐 Cara Deploy ke Domain & Hosting Gratis
 1. **Frontend (React)**: Hubungkan repository GitHub ke [Vercel](https://vercel.com) &rarr; otomatis aktif dengan domain gratis `*.vercel.app`. Atur `VITE_API_URL` ke URL API Laravel, misalnya `https://domain-backend.example/api`.
-2. **Backend (Laravel)**: Hubungkan folder `backend` ke Web Service gratis di [Render.com](https://render.com) & database MySQL gratis di [TiDB Cloud](https://tidbcloud.com).
-3. Panduan detail lengkap dapat dibaca di [`docs/PANDUAN_HOSTING_GRATIS.md`](file:///c:/Users/ahmad/OneDrive/Kelas%2012/KIK/data_siswa/docs/PANDUAN_HOSTING_GRATIS.md).
+2. **Backend (Laravel di Railway)**: Buat service dari repository ini dan atur **Root Directory** ke `/backend`. Railway akan memakai `backend/Dockerfile`, yang menyediakan ekstensi `pdo_mysql`, menjalankan migrasi saat container mulai, lalu melayani aplikasi di port Railway.
+3. Tambahkan service **MySQL** di project Railway. Pada Variables backend, set `DB_CONNECTION=mysql` dan `DB_URL` ke referensi `MYSQL_URL` dari service MySQL, misalnya `${{MySQL.MYSQL_URL}}` (ganti `MySQL` dengan nama service database). Pastikan `APP_KEY` juga diatur pada service backend.
+4. Atur `VITE_API_URL` di hosting frontend ke URL service backend Railway, misalnya `https://nama-service.up.railway.app/api`.

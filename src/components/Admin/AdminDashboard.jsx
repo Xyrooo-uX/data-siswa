@@ -16,7 +16,7 @@ export default function AdminDashboard({
   const [filterKeluarga, setFilterKeluarga] = useState('Semua');
   const [filterRumah, setFilterRumah] = useState('Semua');
   const [searchQuery, setSearchQuery] = useState('');
-  const [viewMode, setViewMode] = useState('grid'); // 'grid' (kartu foto) atau 'table'
+  const [viewMode, setViewMode] = useState('grid');
 
   // Hitung ringkasan statistik
   const stats = useMemo(() => calculateStats(students), [students]);
